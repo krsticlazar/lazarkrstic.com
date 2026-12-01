@@ -166,3 +166,27 @@ footer{border-top:1px solid var(--line);padding:24px 0;color:var(--ink-2);font-s
   body::before{display:none}
   .card{break-inside:avoid;border-color:#999}
 }
+
+/* CV request modal (native dialog; the button falls back to mailto without JS) */
+dialog{width:min(440px,calc(100vw - 32px));max-height:calc(100dvh - 32px);margin:auto;padding:24px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow)}
+dialog::backdrop{background:rgba(26,29,45,.55)}
+dialog[open]{animation:rise .35s var(--ease) both}
+dialog[open]::backdrop{animation:fade .35s ease both}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+dialog form{display:flex;flex-direction:column;gap:8px}
+dialog h3{margin:0 40px 0 0}
+dialog .lead{margin:0 0 8px}
+dialog label{font-size:.9rem;font-weight:700;margin-top:8px}
+dialog input[type=text],dialog input[type=email]{min-height:44px;padding:0 12px;border:1px solid var(--muted);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+dialog input[aria-invalid=true]{border-color:#b3261e}
+dialog .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+dialog .msg{min-height:1.6em;margin:8px 0 0;font-size:.9rem}
+dialog .msg.err{color:#b3261e}
+[data-theme="dark"] dialog .msg.err{color:#f2a29b}
+[data-theme="dark"] dialog input[aria-invalid=true]{border-color:#f2a29b}
+dialog .x{position:absolute;top:12px;right:12px;width:44px;min-height:44px;display:flex;align-items:center;justify-content:center;border:0;border-radius:8px;background:transparent;color:var(--ink);cursor:pointer}
+dialog .x:hover{background:var(--tint)}
+dialog .x svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+dialog .btn{cursor:pointer;font:inherit;font-weight:700;margin-top:8px}
+dialog .btn:disabled{opacity:.6;cursor:default;transform:none;box-shadow:none}
+@media print{dialog{display:none}}

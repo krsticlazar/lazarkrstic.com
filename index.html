@@ -70,7 +70,7 @@
 <h2 id="h-projects" class="rv" data-i18n="proj.h">Projects</h2>
 <p class="lead rv" data-i18n="proj.intro">A selection of my work. Each project links to its GitHub repository.</p>
 <div class="cards">
-<article class="card rv feat"><p class="label" data-i18n="p0.label">Bachelor thesis</p><h3>CineKros</h3><p data-i18n="p0.txt">AI movie recommendation system. It parses natural-language queries, applies SQL hard filters and runs semantic search with E5 + pgvector.</p><ul class="tags"><li>ASP.NET Core (.NET 10)</li><li>React 19</li><li>TypeScript</li><li>PostgreSQL</li><li>pgvector</li><li>Gemini API</li><li>ONNX Runtime</li><li>multilingual-e5-base</li><li>Docker</li></ul><p class="links"><a class="btn" href="https://cinekros.lazarkrstic.com" target="_blank" rel="noopener"><span data-i18n="live">Live demo</span></a><a class="btn btn-o" href="https://github.com/krsticlazar/CineKros" target="_blank" rel="noopener"><span data-i18n="src">Source code</span></a></p></article>
+<article class="card rv feat"><p class="label" data-i18n="p0.label">Bachelor thesis</p><h3>CineKros</h3><p data-i18n="p0.txt">AI movie recommendation system. It parses natural-language queries, applies SQL hard filters and runs semantic search with E5 + pgvector.</p><ul class="tags"><li>ASP.NET Core (.NET 10)</li><li>React 19</li><li>TypeScript</li><li>PostgreSQL</li><li>pgvector</li><li>Gemini API</li><li>ONNX Runtime</li><li>multilingual-e5-base</li><li>Docker</li></ul><p class="links"><a class="btn" href="https://cinekros.lazarkrstic.com" target="_blank" rel="noopener"><span data-i18n="live">Live demo</span></a><a class="btn btn-o" href="https://github.com/krsticlazar/CineKros" target="_blank" rel="noopener"><span data-i18n="src">Source code</span></a><a class="btn btn-o" href="files/lazar-krstic-diplomski-rad.pdf" target="_blank" rel="noopener"><span data-i18n="thesis">Thesis (PDF)</span></a></p></article>
 <article class="card rv"><p class="label" data-i18n="p1.label">Personal project - in progress</p><h3>multi-agent-project-starter <svg class="star" viewBox="0 0 24 24" width="12" height="12" aria-hidden="true" focusable="false" fill="currentColor"><path d="M12 2l3.1 6.6 7.2.9-5.3 5 1.4 7.1L12 18l-6.4 3.6L7 14.5l-5.3-5 7.2-.9z"/></svg></h3><p data-i18n="p1.txt">A lightweight, provider-agnostic starter template for multi-agent AI development.</p><ul class="tags"><li>AI</li><li>Markdown</li></ul><p class="links"><a class="btn btn-o" href="https://github.com/krsticlazar/multi-agent-project-starter" target="_blank" rel="noopener"><span data-i18n="src">Source code</span></a></p></article>
 <article class="card rv"><p class="label" data-i18n="p2.label">Personal project - paused</p><h3>KrleMD</h3><p data-i18n="p2.txt">Windows 11 desktop app that converts PDF, Office, image, web and archive files to Markdown using Microsoft MarkItDown.</p><ul class="tags"><li>Python</li><li>Windows 11</li><li>Microsoft MarkItDown</li><li>Markdown</li></ul><p class="links"><a class="btn btn-o" href="https://github.com/krsticlazar/KrleMD" target="_blank" rel="noopener"><span data-i18n="src">Source code</span></a></p></article>
 <article class="card rv"><p class="label" data-i18n="p3.label">Course project: Artificial Intelligence</p><h3>Atoll-Game</h3><p data-i18n="p3.txt">Strategy board game on a hex grid, written in Python. Players connect islands and play against a Minimax AI or a friend. My part: the player-vs-computer mode.</p><ul class="tags"><li>Python</li><li>Minimax</li></ul><p class="links"><a class="btn btn-o" href="https://github.com/krsticlazar/Atoll-Game" target="_blank" rel="noopener"><span data-i18n="src">Source code</span></a></p></article>
@@ -106,9 +106,24 @@
 <li><a href="https://www.instagram.com/__krle/" target="_blank" rel="noopener"><svg class="stroke" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg><span>Instagram <small>@__krle</small></span></a></li>
 </ul>
 <p class="meta rv" data-i18n="loc">Serbia</p>
-<p class="rv"><a class="btn btn-o" href="mailto:7krle7@gmail.com?subject=CV"><span data-i18n="b.cv">CV on request</span></a></p>
+<p class="rv"><a class="btn btn-o" href="mailto:7krle7@gmail.com?subject=CV" data-cv><span data-i18n="b.cv">CV on request</span></a></p>
 </div></section>
 </main>
-<footer><div class="wrap foot"><span>© 2026 Lazar Krstić</span><span data-i18n="foot.priv">No cookies, analytics or trackers. Your browser stores only your language and theme choice.</span><span data-i18n="foot.upd">Last updated: 2026-12-01</span><span class="flang"><a href="./" data-set-lang="en" lang="en" aria-current="true">EN</a> | <a href="?lang=sr" data-set-lang="sr" lang="sr-Latn">SR</a></span></div></footer>
+<dialog id="cv" aria-labelledby="cv-t">
+<form method="dialog" novalidate>
+<button type="button" class="x" data-cv-close data-i18n-aria="cv.close" aria-label="Close"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+<h3 data-i18n="cv.t" id="cv-t">Request my CV</h3>
+<p class="lead" data-i18n="cv.lead">Leave your name and email. I will send you the CV by email.</p>
+<label for="cv-n" data-i18n="cv.name">Full name</label>
+<input id="cv-n" name="name" type="text" autofocus autocomplete="name" maxlength="100" required>
+<label for="cv-e" data-i18n="cv.email">Email</label>
+<input id="cv-e" name="email" type="email" autocomplete="email" maxlength="254" required>
+<input class="hp" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+<div class="cf-turnstile" data-sitekey="0x4AAAAAAGbi4BITum1pxzz2" data-theme="auto" data-size="flexible"></div>
+<p id="cv-m" class="msg" role="status" aria-live="polite"></p>
+<button class="btn" type="submit" data-i18n="cv.send">Request CV</button>
+</form>
+</dialog>
+<footer><div class="wrap foot"><span>© 2026 Lazar Krstić</span><span data-i18n="foot.priv">No cookies, analytics or trackers. Your browser stores only your language and theme choice. If you request my CV, your name and email are sent to me through Cloudflare Email, used only to send the CV, and not stored anywhere else. The form uses Cloudflare Turnstile against spam, loaded only when you open it.</span><span data-i18n="foot.upd">Last updated: 2026-12-01</span><span class="flang"><a href="./" data-set-lang="en" lang="en" aria-current="true">EN</a> | <a href="?lang=sr" data-set-lang="sr" lang="sr-Latn">SR</a></span></div></footer>
 </body>
 </html>

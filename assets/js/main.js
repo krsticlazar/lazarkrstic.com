@@ -132,7 +132,6 @@
       else ht = setTimeout(function () { ring.classList.remove("h"); }, 120);
     });
     document.documentElement.addEventListener("mouseleave", hide);
-
     // card glow: --mx/--my in card coordinates, one update per frame
     var cards = document.querySelector(".cards"), gc = null, gx = 0, gy = 0, gf = 0;
     if (cards) cards.addEventListener("pointermove", function (e) {
@@ -146,6 +145,34 @@
         gc.style.setProperty("--mx", gx - b.left + "px");
         gc.style.setProperty("--my", gy - b.top + "px");
       });
+    });
+  }
+
+  // CV request modal: progressive enhancement over the mailto link
+  var dlg = document.getElementById("cv"), cvBtn = document.querySelector("[data-cv]");
+  if (dlg && dlg.showModal && cvBtn) {
+    var form = dlg.querySelector("form"), msg = document.getElementById("cv-m"), go = form.querySelector("[type=submit]");
+    var nm = form.elements.name, em = form.elements.email;
+    var say = function (k, bad) { msg.className = "msg" + (bad ? " err" : ""); msg.setAttribute("data-i18n", k); msg.textContent = t(k); };
+    cvBtn.addEventListener("click", function (ev) { ev.preventDefault(); msg.className = "msg"; msg.textContent = ""; msg.removeAttribute("data-i18n"); dlg.showModal();
+      // Turnstile loads only when the form is opened, so normal page views make no third-party request
+      if (!window.turnstile && !document.getElementById("ts")) { var ts = document.createElement("script"); ts.id = "ts"; ts.async = true; ts.src = "https://challenges.cloudflare.com/turnstile/v0/api.js"; document.head.appendChild(ts); }
+    });
+    dlg.querySelector("[data-cv-close]").addEventListener("click", function () { dlg.close(); });
+    dlg.addEventListener("click", function (ev) { if (ev.target === dlg) dlg.close(); }); // backdrop
+    dlg.addEventListener("close", function () { cvBtn.focus(); });
+    form.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var n = nm.value.trim(), m = em.value.trim();
+      nm.removeAttribute("aria-invalid"); em.removeAttribute("aria-invalid");
+      if (!n || n.length > 100 || /[\r\n]/.test(n)) { nm.setAttribute("aria-invalid", "true"); say("cv.e.name", 1); nm.focus(); return; }
+      if (!m || m.length > 254 || !em.checkValidity()) { em.setAttribute("aria-invalid", "true"); say("cv.e.email", 1); em.focus(); return; }
+      go.disabled = true; say("cv.sending");
+      fetch("/api/cv-request", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: n, email: m, website: form.elements.website.value, "cf-turnstile-response": (form.elements["cf-turnstile-response"] || {}).value || "" }) })
+        .then(function (r) { if (!r.ok) throw 0; say("cv.ok"); form.reset(); })
+        .catch(function () { say("cv.err", 1); })
+        .then(function () { go.disabled = false; if (window.turnstile) try { turnstile.reset(); } catch (e) {} });
     });
   }
 })();
