@@ -1,0 +1,11 @@
+/* TEAM */
+Developer: Lazar Krstic
+Site: https://lazarkrstic.com
+GitHub: https://github.com/krsticlazar
+LinkedIn: https://www.linkedin.com/in/krsticlazar
+
+/* SITE */
+Last update: 2026/12/01
+Languages: English, Serbian
+Standards: HTML5, CSS3, vanilla JavaScript
+Components: none (no frameworks, no analytics, no cookies)
