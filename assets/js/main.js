@@ -183,10 +183,16 @@
       go.disabled = true; say("cv.sending");
       fetch("/api/cv-request", { method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name: n, email: m, website: form.elements.website.value, "cf-turnstile-response": tok }) })
-        .then(function (r) { if (r.ok) { say("cv.ok"); form.reset(); return; }
+        .then(function (r) { if (r.ok) return true;
           return r.json().catch(function () { return {}; }).then(function (j) { say(j.error === "captcha" ? "cv.e.captcha" : "cv.err", 1); }); })
         .catch(function () { say("cv.err", 1); })
-        .then(function () { go.disabled = false; if (window.turnstile) try { turnstile.reset(); } catch (e) {} });
+        .then(function (ok) {
+          if (window.turnstile) try { turnstile.reset(); } catch (e) {}
+          if (!ok) { go.disabled = false; return; }
+          // success: show the thank-you, then close; the button stays disabled so it cannot be sent twice
+          say("cv.ok");
+          setTimeout(function () { form.reset(); go.disabled = false; if (dlg.open) dlg.close(); }, 2500);
+        });
     });
   }
 })();
