@@ -57,15 +57,20 @@ export async function readToken(env, t) {
 }
 
 const disposable = (d) => d.split(".").some((_, i, a) => DISPOSABLE.has(a.slice(i).join(".")));
-async function hasMail(domain) {
-  const q = async (type) => (await fetch(`https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(domain)}&type=${type}`, { headers: { accept: "application/dns-json" } })).json();
+// -> "ok", "email" (domain takes no mail) or "dns" (lookup failed, e.g. SERVFAIL); both errors reject: no mail to unchecked domains
+async function mailCheck(domain) {
+  const q = async (type) => {
+    const r = await (await fetch(`https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(domain)}&type=${type}`, { headers: { accept: "application/dns-json" } })).json();
+    if (r.Status !== 0 && r.Status !== 3) throw new Error("dns status " + r.Status);
+    return r;
+  };
   try {
     const mx = await q("MX");
-    if (mx.Status === 3) return false; // domain does not exist
+    if (mx.Status === 3) return "email"; // domain does not exist
     const ans = (mx.Answer || []).filter((a) => a.type === 15);
-    if (ans.length) return !(ans.length === 1 && /^\d+\s+\.$/.test(ans[0].data)); // null MX (RFC 7505) = accepts no mail
-    return ((await q("A")).Answer || []).some((a) => a.type === 1); // no MX: the A record is the implicit mail host
-  } catch { return true; } // DNS lookup failed: let the confirmation link decide
+    if (ans.length) return ans.length === 1 && /^\d+\s+\.$/.test(ans[0].data) ? "email" : "ok"; // null MX (RFC 7505) = accepts no mail
+    return ((await q("A")).Answer || []).some((a) => a.type === 1) ? "ok" : "email"; // no MX: the A record is the implicit mail host
+  } catch { return "dns"; }
 }
 
 // confirmation mail does not repeat the visitor's name: the address is not verified yet, so no free text goes to it
@@ -108,7 +113,9 @@ export async function onRequestPost({ request, env }) {
 
   if (env.CV_KV && env.CV_TOKEN_SECRET && (env.RESEND_API_KEY || env.DEV_LOG_EMAIL === "1")) {
     const domain = email.split("@").pop().toLowerCase();
-    if (disposable(domain) || !(await hasMail(domain))) return json({ ok: false, error: "email" }, 400);
+    if (disposable(domain)) return json({ ok: false, error: "email" }, 400);
+    const mc = await mailCheck(domain);
+    if (mc !== "ok") return json({ ok: false, error: mc }, 400);
     const k = "c:" + await sign(env, email.toLowerCase()); // keyed hash: the plain address is never stored
     if (await env.CV_KV.get(k)) return json({ ok: true, confirm: true }); // one confirmation mail per address per 24h
     const lang = b.lang === "sr" ? "sr" : "en";

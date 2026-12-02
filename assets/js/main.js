@@ -121,7 +121,7 @@
       fetch("/api/cv-request", { method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name: n, email: m, lang: lang, website: form.elements.website.value, "cf-turnstile-response": tok }) })
         .then(function (r) { if (r.ok) return r.json().catch(function () { return {}; }).then(function (j) { return j.confirm ? "cv.check" : "cv.ok"; });
-          return r.json().catch(function () { return {}; }).then(function (j) { say(j.error === "captcha" ? "cv.e.captcha" : j.error === "email" ? "cv.e.email" : "cv.err", 1); }); })
+          return r.json().catch(function () { return {}; }).then(function (j) { say(j.error === "captcha" ? "cv.e.captcha" : j.error === "email" ? "cv.e.email" : j.error === "dns" ? "cv.e.dns" : "cv.err", 1); }); })
         .catch(function () { say("cv.err", 1); })
         .then(function (ok) {
           if (window.turnstile) try { turnstile.reset(); } catch (e) {}
