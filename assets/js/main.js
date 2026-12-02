@@ -1,4 +1,4 @@
-// Interactions: in-place language and theme switch, scroll reveal, scrollspy, cursor.
+// Interactions: in-place language and theme switch, scrollspy, CV request dialog.
 // Initial lang/theme are set by the inline script in <head>. The page works without this file.
 (function () {
   var d = document.documentElement, S = window.SITE, st = null;
@@ -57,7 +57,7 @@
     theme = v; save("theme", v);
     d.classList.add("tt");
     applyTheme();
-    setTimeout(function () { d.classList.remove("tt"); }, 850);
+    setTimeout(function () { d.classList.remove("tt"); }, 650); // --t-pill + margin
   }
 
   document.addEventListener("click", function (ev) {
@@ -71,25 +71,6 @@
   d.classList.remove("pending");
   requestAnimationFrame(function () { requestAnimationFrame(function () { d.classList.remove("nt"); }); });
 
-  // scroll reveal: once per element; classes are removed afterwards so hover styles take over
-  var rv = $(".rv");
-  if (!("IntersectionObserver" in window)) {
-    rv.forEach(function (e) { e.classList.remove("rv"); });
-  } else {
-    var io = new IntersectionObserver(function (es) {
-      var n = 0;
-      es.forEach(function (e) {
-        if (!e.isIntersecting) return;
-        var el = e.target, dl = Math.min(n++, 5) * 90;
-        io.unobserve(el);
-        el.style.setProperty("--d", dl + "ms");
-        el.classList.add("in");
-        setTimeout(function () { el.classList.remove("rv", "in"); el.style.removeProperty("--d"); }, 1000 + dl);
-      });
-    }, { threshold: 0.12, rootMargin: "0px 0px -6% 0px" });
-    rv.forEach(function (e) { io.observe(e); });
-  }
-
   // scrollspy
   if ("IntersectionObserver" in window) {
     var links = $('.bar nav a[href^="#"]');
@@ -102,50 +83,6 @@
       });
     }, { rootMargin: "-45% 0px -50% 0px" });
     $("main section[id]").forEach(function (s) { so.observe(s); });
-  }
-
-  // cursor: ring (eased) + dot, fine pointers only
-  if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
-    var ring = document.createElement("div"), dot = document.createElement("div");
-    ring.className = "cur-ring"; dot.className = "cur-dot";
-    ring.setAttribute("aria-hidden", "true"); dot.setAttribute("aria-hidden", "true");
-    document.body.append(ring, dot);
-    var x = 0, y = 0, rx = 0, ry = 0, raf = 0;
-    var pos = function (el, a, b) { el.style.translate = a + "px " + b + "px"; };
-    var loop = function () {
-      rx += (x - rx) * 0.18; ry += (y - ry) * 0.18;
-      pos(ring, rx, ry);
-      raf = requestAnimationFrame(loop);
-    };
-    var show = function () { if (!raf) loop(); d.classList.add("cur-on"); };
-    var hide = function () { d.classList.remove("cur-on"); cancelAnimationFrame(raf); raf = 0; };
-    document.addEventListener("mousemove", function (e) {
-      x = e.clientX; y = e.clientY; pos(dot, x, y);
-      if (!raf) { rx = x; ry = y; }
-      show();
-    });
-    // un-grow after a short delay so 2px nav gaps and links sliding under the pointer do not flicker the ring
-    var ht = 0;
-    document.addEventListener("mouseover", function (e) {
-      clearTimeout(ht);
-      if (e.target.closest && e.target.closest("a,button")) ring.classList.add("h");
-      else ht = setTimeout(function () { ring.classList.remove("h"); }, 120);
-    });
-    document.documentElement.addEventListener("mouseleave", hide);
-    // card glow: --mx/--my in card coordinates, one update per frame
-    var cards = document.querySelector(".cards"), gc = null, gx = 0, gy = 0, gf = 0;
-    if (cards) cards.addEventListener("pointermove", function (e) {
-      var c = e.target.closest(".card");
-      if (!c || e.pointerType !== "mouse") return;
-      gc = c; gx = e.clientX; gy = e.clientY;
-      if (gf) return;
-      gf = requestAnimationFrame(function () {
-        gf = 0;
-        var b = gc.getBoundingClientRect();
-        gc.style.setProperty("--mx", gx - b.left + "px");
-        gc.style.setProperty("--my", gy - b.top + "px");
-      });
-    });
   }
 
   // CV request modal: progressive enhancement over the mailto link
