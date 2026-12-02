@@ -159,7 +159,7 @@ dialog::backdrop{background:rgba(26,29,45,.55)}
   dialog[open]::backdrop{animation:fade var(--t-in) var(--ease) both}
 }
 @keyframes fade{from{opacity:0}to{opacity:1}}
-dialog form{display:flex;flex-direction:column;gap:8px}
+dialog form:not([hidden]),#cv-done:not([hidden]){display:flex;flex-direction:column;gap:8px}
 dialog h3{margin:0 40px 0 0}
 dialog .lead{margin:0 0 8px}
 dialog label{font-size:.9rem;font-weight:500;margin-top:8px}
@@ -167,6 +167,7 @@ dialog input[type=text],dialog input[type=email]{min-height:44px;padding:0 12px;
 dialog input[aria-invalid=true]{border-color:#b3261e}
 dialog .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 dialog .msg{min-height:1.6em;margin:8px 0 0;font-size:.9rem}
+dialog .small{margin:0;font-size:.85rem;color:var(--ink-2)}
 dialog .msg.err{color:#b3261e}
 [data-theme="dark"] dialog .msg.err{color:#f2a29b}
 [data-theme="dark"] dialog input[aria-invalid=true]{border-color:#f2a29b}

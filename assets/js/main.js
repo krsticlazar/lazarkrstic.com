@@ -88,10 +88,10 @@
   // CV request modal: progressive enhancement over the mailto link
   var dlg = document.getElementById("cv"), cvBtn = document.querySelector("[data-cv]");
   if (dlg && dlg.showModal && cvBtn) {
-    var form = dlg.querySelector("form"), msg = document.getElementById("cv-m"), go = form.querySelector("[type=submit]");
+    var form = dlg.querySelector("form"), done = document.getElementById("cv-done"), msg = document.getElementById("cv-m"), go = form.querySelector("[type=submit]");
     var nm = form.elements.name, em = form.elements.email;
     var say = function (k, bad) { msg.className = "msg" + (bad ? " err" : ""); msg.setAttribute("data-i18n", k); msg.textContent = t(k); };
-    cvBtn.addEventListener("click", function (ev) { ev.preventDefault(); msg.className = "msg"; msg.textContent = ""; msg.removeAttribute("data-i18n"); dlg.showModal();
+    cvBtn.addEventListener("click", function (ev) { ev.preventDefault(); msg.className = "msg"; msg.textContent = ""; msg.removeAttribute("data-i18n"); form.hidden = false; done.hidden = true; dlg.showModal();
       // Turnstile loads only when the form is opened, so normal page views make no third-party request
       var tw = dlg.querySelector(".cf-turnstile");
       if (window.turnstile && tw.getAttribute("data-theme") !== theme) { // theme changed since the widget rendered
@@ -101,7 +101,7 @@
       }
       if (!window.turnstile && !document.getElementById("ts")) { tw.setAttribute("data-theme", theme); var ts = document.createElement("script"); ts.id = "ts"; ts.async = true; ts.src = "https://challenges.cloudflare.com/turnstile/v0/api.js"; document.head.appendChild(ts); }
     });
-    dlg.querySelector("[data-cv-close]").addEventListener("click", function () { dlg.close(); });
+    [].forEach.call(dlg.querySelectorAll("[data-cv-close]"), function (b) { b.addEventListener("click", function () { dlg.close(); }); });
     // backdrop only: clicks on the dialog's own padding also target dlg, so check the box
     dlg.addEventListener("click", function (ev) {
       if (ev.target !== dlg) return;
@@ -126,6 +126,8 @@
         .then(function (ok) {
           if (window.turnstile) try { turnstile.reset(); } catch (e) {}
           if (!ok) { go.disabled = false; return; }
+          // confirmation link sent: swap the form for the thank-you view; it stays until closed
+          if (ok === "cv.check") { msg.textContent = ""; msg.removeAttribute("data-i18n"); form.reset(); go.disabled = false; form.hidden = true; done.hidden = false; done.querySelector(".btn").focus(); return; }
           // success: show the thank-you, then close; the button stays disabled so it cannot be sent twice
           say(ok);
           setTimeout(function () { form.reset(); go.disabled = false; if (dlg.open) dlg.close(); }, 2500);
