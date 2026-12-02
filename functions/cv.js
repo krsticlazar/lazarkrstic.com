@@ -1,4 +1,4 @@
-// GET /cv?t=TOKEN -> page with one button; POST /cv (t) -> sends the CV PDF (KV key "cv.pdf") via Resend, then notifies the owner.
+// GET /cv?t=TOKEN -> page with one button; POST /cv (t) -> sends the CV PDF (KV keys "cv-en.pdf" / "cv-sr.pdf", SR falls back to EN) via Resend, then notifies the owner.
 // The send needs the button press, because mail scanners open links on their own.
 import { send, sendResend, readToken, b64, TTL } from "./api/cv-request.js";
 
@@ -69,9 +69,10 @@ export async function onRequestPost({ request, env }) {
   const used = "u:" + t.split(".")[1]; // one CV per token
   if (await env.CV_KV.get(used)) return page(lang, `<p>${s.again}</p>`);
   try {
-    const pdf = await env.CV_KV.get("cv.pdf", "arrayBuffer");
-    if (!pdf) throw new Error("cv.pdf missing in KV");
-    await sendResend(env, { to: o.e, ...s.mail(o.n), attachments: [{ filename: "Lazar-Krstic-CV.pdf", content: b64(new Uint8Array(pdf)) }] });
+    let l = lang, pdf = await env.CV_KV.get(`cv-${l}.pdf`, "arrayBuffer");
+    if (!pdf) { l = "en"; pdf = await env.CV_KV.get("cv-en.pdf", "arrayBuffer"); } // fallback when the SR file is missing
+    if (!pdf) throw new Error("cv-en.pdf missing in KV");
+    await sendResend(env, { to: o.e, ...s.mail(o.n), attachments: [{ filename: `Lazar-Krstic-CV-${l.toUpperCase()}.pdf`, content: b64(new Uint8Array(pdf)) }] });
   } catch (e) {
     console.error("cv send failed:", e && e.message);
     return page(lang, `<p>${s.err}</p>`, 502);

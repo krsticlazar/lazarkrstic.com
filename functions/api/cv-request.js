@@ -32,7 +32,7 @@ export async function sendResend(env, m) {
     return console.log("[DEV_LOG_EMAIL resend]", JSON.stringify({ ...m, attachments: (m.attachments || []).map((a) => a.filename + " " + a.content.length) }));
   const r = await fetch("https://api.resend.com/emails", {
     method: "POST", headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ from: `Lazar Krstić <${FROM}>`, to: [m.to], reply_to: env.OWNER_EMAIL, subject: m.subject, text: m.text, attachments: m.attachments }),
+    body: JSON.stringify({ from: `Lazar Krstić <${FROM}>`, to: [m.to], reply_to: FROM, subject: m.subject, text: m.text, attachments: m.attachments }),
   });
   if (!r.ok) throw new Error("resend " + r.status);
 }
