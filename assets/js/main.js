@@ -156,10 +156,15 @@
     var say = function (k, bad) { msg.className = "msg" + (bad ? " err" : ""); msg.setAttribute("data-i18n", k); msg.textContent = t(k); };
     cvBtn.addEventListener("click", function (ev) { ev.preventDefault(); msg.className = "msg"; msg.textContent = ""; msg.removeAttribute("data-i18n"); dlg.showModal();
       // Turnstile loads only when the form is opened, so normal page views make no third-party request
-      if (!window.turnstile && !document.getElementById("ts")) { var ts = document.createElement("script"); ts.id = "ts"; ts.async = true; ts.src = "https://challenges.cloudflare.com/turnstile/v0/api.js"; document.head.appendChild(ts); }
+      if (!window.turnstile && !document.getElementById("ts")) { dlg.querySelector(".cf-turnstile").setAttribute("data-theme", theme); var ts = document.createElement("script"); ts.id = "ts"; ts.async = true; ts.src = "https://challenges.cloudflare.com/turnstile/v0/api.js"; document.head.appendChild(ts); }
     });
     dlg.querySelector("[data-cv-close]").addEventListener("click", function () { dlg.close(); });
-    dlg.addEventListener("click", function (ev) { if (ev.target === dlg) dlg.close(); }); // backdrop
+    // backdrop only: clicks on the dialog's own padding also target dlg, so check the box
+    dlg.addEventListener("click", function (ev) {
+      if (ev.target !== dlg) return;
+      var b = dlg.getBoundingClientRect();
+      if (ev.clientX < b.left || ev.clientX > b.right || ev.clientY < b.top || ev.clientY > b.bottom) dlg.close();
+    });
     dlg.addEventListener("close", function () { cvBtn.focus(); });
     form.addEventListener("submit", function (ev) {
       ev.preventDefault();
@@ -167,10 +172,13 @@
       nm.removeAttribute("aria-invalid"); em.removeAttribute("aria-invalid");
       if (!n || n.length > 100 || /[\r\n]/.test(n)) { nm.setAttribute("aria-invalid", "true"); say("cv.e.name", 1); nm.focus(); return; }
       if (!m || m.length > 254 || !em.checkValidity()) { em.setAttribute("aria-invalid", "true"); say("cv.e.email", 1); em.focus(); return; }
+      var tok = (form.elements["cf-turnstile-response"] || {}).value || "";
+      if (window.turnstile && !tok) { say("cv.e.captcha", 1); return; }
       go.disabled = true; say("cv.sending");
       fetch("/api/cv-request", { method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: n, email: m, website: form.elements.website.value, "cf-turnstile-response": (form.elements["cf-turnstile-response"] || {}).value || "" }) })
-        .then(function (r) { if (!r.ok) throw 0; say("cv.ok"); form.reset(); })
+        body: JSON.stringify({ name: n, email: m, website: form.elements.website.value, "cf-turnstile-response": tok }) })
+        .then(function (r) { if (r.ok) { say("cv.ok"); form.reset(); return; }
+          return r.json().catch(function () { return {}; }).then(function (j) { say(j.error === "captcha" ? "cv.e.captcha" : "cv.err", 1); }); })
         .catch(function () { say("cv.err", 1); })
         .then(function () { go.disabled = false; if (window.turnstile) try { turnstile.reset(); } catch (e) {} });
     });

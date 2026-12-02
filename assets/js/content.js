@@ -37,6 +37,7 @@ window.SITE = {
   "cv.ok": "Thank you. Your request was received and I will send the CV soon.",
   "cv.e.name": "Please enter your name (up to 100 characters, no line breaks).",
   "cv.e.email": "Please enter a valid email address.",
+  "cv.e.captcha": "Please complete the human check above the button, then send again.",
   "cv.err": "Something went wrong. Please try again, or email me directly.",
   "proj.h": "Projects",
   "proj.intro": "A selection of my work. Each project links to its GitHub repository.",
@@ -114,7 +115,7 @@ window.SITE = {
   "loc": "Serbia",
   "foot": "© 2026 Lazar Krstić",
   "foot.priv": "No cookies, analytics or trackers. Your browser stores only your language and theme choice. If you request my CV, your name and email are sent to me through Cloudflare Email, used only to send the CV, and not stored anywhere else. The form uses Cloudflare Turnstile against spam, loaded only when you open it.",
-  "foot.upd": "Last updated: 2026-12-01",
+  "foot.upd": "Last updated: 2026-12-02",
   "404.t": "Page not found",
   "404.p": "This page doesn't exist or has been moved.",
   "404.l": "Back to the home page"
@@ -156,6 +157,7 @@ window.SITE = {
   "cv.ok": "Hvala. Zahtev je primljen i uskoro ću ti poslati CV.",
   "cv.e.name": "Unesi ime (najviše 100 znakova, bez novih redova).",
   "cv.e.email": "Unesi ispravnu mejl adresu.",
+  "cv.e.captcha": "Potvrdi proveru da nisi robot iznad dugmeta, pa pošalji ponovo.",
   "cv.err": "Nešto je pošlo naopako. Pokušaj ponovo ili mi piši direktno na mejl.",
   "proj.h": "Projekti",
   "proj.intro": "Izbor mojih projekata. Svaki ima link ka repozitorijumu na GitHub-u.",
@@ -233,7 +235,7 @@ window.SITE = {
   "loc": "Srbija",
   "foot": "© 2026 Lazar Krstić",
   "foot.priv": "Nema kolačića, analitike ni trekera. Pregledač pamti samo izbor jezika i teme. Ako zatražiš moj CV, tvoje ime i mejl stižu meni preko Cloudflare Email servisa, koriste se samo za slanje CV-a i nigde se ne čuvaju. Forma koristi Cloudflare Turnstile protiv spama, koji se učitava tek kad je otvoriš.",
-  "foot.upd": "Poslednje ažuriranje: 2026-12-01",
+  "foot.upd": "Poslednje ažuriranje: 2026-12-02",
   "404.t": "Stranica nije pronađena",
   "404.p": "Ova stranica ne postoji ili je premeštena.",
   "404.l": "Nazad na početnu"
