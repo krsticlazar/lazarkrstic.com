@@ -1,12 +1,18 @@
-// POST /api/cv-request {name,email,website(honeypot)} -> {ok}
-// Mail goes out via Cloudflare Email Service: the `EMAIL` send_email binding if present,
+// POST /api/cv-request {name,email,lang,website(honeypot)} -> {ok, confirm?}
+// Auto mode (CV_KV + CV_TOKEN_SECRET + RESEND_API_KEY): checks the address (MX, disposable list), mails a signed
+// confirmation link via Resend; /cv (functions/cv.js) sends the CV after the visitor presses the button there.
+// Without those settings: old flow, the owner gets a notification and sends the CV by hand.
+// Owner mail goes via Cloudflare Email Service: the `EMAIL` send_email binding if present,
 // else the Email Sending REST API (CF_ACCOUNT_ID + CF_EMAIL_TOKEN secrets). Neither -> fail closed.
 // DEV_LOG_EMAIL=1 (local only) logs instead of sending.
 // OWNER_EMAIL is a Pages env var, so the address is not in this public repo
-const FROM = "cv@lazarkrstic.com", SITE = "https://lazarkrstic.com";
+import DISPOSABLE from "./_disposable.js";
+
+export const FROM = "cv@lazarkrstic.com", TTL = 86400; // confirmation link and per-address cooldown: 24h
+const SITE = "https://lazarkrstic.com";
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
 
-async function send(env, m) {
+export async function send(env, m) {
   if (env.EMAIL) return env.EMAIL.send({ to: m.to, from: { email: FROM, name: m.fromName }, replyTo: m.replyTo, subject: m.subject, text: m.text });
   if (env.CF_ACCOUNT_ID && env.CF_EMAIL_TOKEN) {
     const r = await fetch(`https://api.cloudflare.com/client/v4/accounts/${env.CF_ACCOUNT_ID}/email/sending/send`, {
@@ -19,6 +25,56 @@ async function send(env, m) {
   if (env.DEV_LOG_EMAIL === "1") return console.log("[DEV_LOG_EMAIL]", JSON.stringify(m));
   throw new Error("no email transport configured");
 }
+
+// Resend: mails to any visitor address, with attachments (Cloudflare Free sends only to verified addresses)
+export async function sendResend(env, m) {
+  if (!env.RESEND_API_KEY && env.DEV_LOG_EMAIL === "1")
+    return console.log("[DEV_LOG_EMAIL resend]", JSON.stringify({ ...m, attachments: (m.attachments || []).map((a) => a.filename + " " + a.content.length) }));
+  const r = await fetch("https://api.resend.com/emails", {
+    method: "POST", headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ from: `Lazar Krstić <${FROM}>`, to: [m.to], reply_to: env.OWNER_EMAIL, subject: m.subject, text: m.text, attachments: m.attachments }),
+  });
+  if (!r.ok) throw new Error("resend " + r.status);
+}
+
+export const b64 = (bytes) => { let s = ""; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(s); };
+const b64url = (bytes) => b64(bytes).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const unb64url = (s) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
+const enc = (s) => new TextEncoder().encode(s);
+const key = (env) => crypto.subtle.importKey("raw", enc(env.CV_TOKEN_SECRET), { name: "HMAC", hash: "SHA-256" }, false, ["sign", "verify"]);
+export const sign = async (env, s) => b64url(new Uint8Array(await crypto.subtle.sign("HMAC", await key(env), enc(s))));
+
+// stateless token: base64url(JSON {n,e,l,x}) + "." + HMAC; null if forged, malformed or expired
+export const makeToken = async (env, o) => { const p = b64url(enc(JSON.stringify(o))); return p + "." + await sign(env, p); };
+export async function readToken(env, t) {
+  const [p, s, extra] = String(t || "").split(".");
+  if (!p || !s || extra !== undefined) return null;
+  try {
+    if (!await crypto.subtle.verify("HMAC", await key(env), unb64url(s), enc(p))) return null;
+    const o = JSON.parse(new TextDecoder().decode(unb64url(p)));
+    return o && typeof o.e === "string" && o.x > Date.now() ? o : null;
+  } catch { return null; }
+}
+
+const disposable = (d) => d.split(".").some((_, i, a) => DISPOSABLE.has(a.slice(i).join(".")));
+async function hasMail(domain) {
+  const q = async (type) => (await fetch(`https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(domain)}&type=${type}`, { headers: { accept: "application/dns-json" } })).json();
+  try {
+    const mx = await q("MX");
+    if (mx.Status === 3) return false; // domain does not exist
+    const ans = (mx.Answer || []).filter((a) => a.type === 15);
+    if (ans.length) return !(ans.length === 1 && /^\d+\s+\.$/.test(ans[0].data)); // null MX (RFC 7505) = accepts no mail
+    return ((await q("A")).Answer || []).some((a) => a.type === 1); // no MX: the A record is the implicit mail host
+  } catch { return true; } // DNS lookup failed: let the confirmation link decide
+}
+
+// confirmation mail does not repeat the visitor's name: the address is not verified yet, so no free text goes to it
+const CONFIRM = {
+  en: (link) => ({ subject: "Confirm your email - CV Lazar Krstić",
+    text: `Hello,\n\nYou asked for my CV on lazarkrstic.com. To confirm this address and receive the CV, open the link below and press the button:\n\n${link}\n\nThe link is valid for 24 hours. If you did not ask for this, just ignore this email.\n\nLazar Krstić\nlazarkrstic.com\n` }),
+  sr: (link) => ({ subject: "Potvrda mejl adrese - CV Lazar Krstić",
+    text: `Poštovani/Poštovana,\n\nNa sajtu lazarkrstic.com zatražili ste moj CV. Da potvrdite adresu i dobijete CV, otvorite link ispod i kliknite na dugme:\n\n${link}\n\nLink važi 24 sata. Ako niste Vi poslali zahtev, samo zanemarite ovaj mejl.\n\nLazar Krstić\nlazarkrstic.com\n` }),
+};
 
 export async function onRequestPost({ request, env }) {
   const OWNER = env.OWNER_EMAIL;
@@ -49,6 +105,23 @@ export async function onRequestPost({ request, env }) {
     try { ok = (await (await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", { method: "POST", body: fd })).json()).success === true; } catch {}
     if (!ok) return json({ ok: false, error: "captcha" }, 403);
   } else if (env.DEV_LOG_EMAIL !== "1") return json({ ok: false }, 403); // fail closed if the secret is missing
+
+  if (env.CV_KV && env.CV_TOKEN_SECRET && (env.RESEND_API_KEY || env.DEV_LOG_EMAIL === "1")) {
+    const domain = email.split("@").pop().toLowerCase();
+    if (disposable(domain) || !(await hasMail(domain))) return json({ ok: false, error: "email" }, 400);
+    const k = "c:" + await sign(env, email.toLowerCase()); // keyed hash: the plain address is never stored
+    if (await env.CV_KV.get(k)) return json({ ok: true, confirm: true }); // one confirmation mail per address per 24h
+    const lang = b.lang === "sr" ? "sr" : "en";
+    const t = await makeToken(env, { n: name, e: email, l: lang, x: Date.now() + TTL * 1000 });
+    try {
+      await sendResend(env, { to: email, ...CONFIRM[lang](`${u.origin}/cv?t=${t}`) });
+    } catch (e) {
+      console.error("cv-request confirmation mail failed:", e && e.message);
+      return json({ ok: false }, 502);
+    }
+    await env.CV_KV.put(k, "1", { expirationTtl: TTL });
+    return json({ ok: true, confirm: true });
+  }
 
   try {
     await send(env, { to: OWNER, fromName: "lazarkrstic.com", replyTo: email, subject: "CV request", text: `CV request from the website.\n\nName: ${name}\nEmail: ${email}\n` });

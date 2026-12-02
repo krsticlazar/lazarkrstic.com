@@ -119,15 +119,15 @@
       if (window.turnstile && !tok) { say("cv.e.captcha", 1); return; }
       go.disabled = true; say("cv.sending");
       fetch("/api/cv-request", { method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: n, email: m, website: form.elements.website.value, "cf-turnstile-response": tok }) })
-        .then(function (r) { if (r.ok) return true;
-          return r.json().catch(function () { return {}; }).then(function (j) { say(j.error === "captcha" ? "cv.e.captcha" : "cv.err", 1); }); })
+        body: JSON.stringify({ name: n, email: m, lang: lang, website: form.elements.website.value, "cf-turnstile-response": tok }) })
+        .then(function (r) { if (r.ok) return r.json().catch(function () { return {}; }).then(function (j) { return j.confirm ? "cv.check" : "cv.ok"; });
+          return r.json().catch(function () { return {}; }).then(function (j) { say(j.error === "captcha" ? "cv.e.captcha" : j.error === "email" ? "cv.e.email" : "cv.err", 1); }); })
         .catch(function () { say("cv.err", 1); })
         .then(function (ok) {
           if (window.turnstile) try { turnstile.reset(); } catch (e) {}
           if (!ok) { go.disabled = false; return; }
           // success: show the thank-you, then close; the button stays disabled so it cannot be sent twice
-          say("cv.ok");
+          say(ok);
           setTimeout(function () { form.reset(); go.disabled = false; if (dlg.open) dlg.close(); }, 2500);
         });
     });

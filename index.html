@@ -112,7 +112,7 @@
 <form method="dialog" novalidate>
 <button type="button" class="x" data-cv-close data-i18n-aria="cv.close" aria-label="Close"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
 <h3 data-i18n="cv.t" id="cv-t">Request my CV</h3>
-<p class="lead" data-i18n="cv.lead">Leave your name and email. I will send you the CV by email.</p>
+<p class="lead" data-i18n="cv.lead">Leave your name and email. You will get a link to confirm the address, then the CV arrives by email.</p>
 <label for="cv-n" data-i18n="cv.name">Full name</label>
 <input id="cv-n" name="name" type="text" autofocus autocomplete="name" maxlength="100" required>
 <label for="cv-e" data-i18n="cv.email">Email</label>
@@ -123,6 +123,6 @@
 <button class="btn" type="submit" data-i18n="cv.send">Request CV</button>
 </form>
 </dialog>
-<footer><div class="wrap foot"><span>© 2026 Lazar Krstić</span><span data-i18n="foot.priv">No cookies, analytics or trackers. Your browser stores only your language and theme choice. If you request my CV, your name and email are sent to me through Cloudflare Email, used only to send the CV, and not stored anywhere else. The form uses Cloudflare Turnstile against spam, loaded only when you open it.</span><span data-i18n="foot.upd">Last updated: 2026-12-02</span><span class="flang"><a href="./" data-set-lang="en" lang="en" aria-current="true">EN</a> | <a href="?lang=sr" data-set-lang="sr" lang="sr-Latn">SR</a></span></div></footer>
+<footer><div class="wrap foot"><span>© 2026 Lazar Krstić</span><span data-i18n="foot.priv">No cookies, analytics or trackers. Your browser stores only your language and theme choice. If you request my CV, your email is used only to send you a confirmation link and the CV through Resend, and I get your name and email through Cloudflare Email. To prevent repeated sends, a one-way hash of the address is kept for 24 hours. The form uses Cloudflare Turnstile against spam, loaded only when you open it.</span><span data-i18n="foot.upd">Last updated: 2026-12-02</span><span class="flang"><a href="./" data-set-lang="en" lang="en" aria-current="true">EN</a> | <a href="?lang=sr" data-set-lang="sr" lang="sr-Latn">SR</a></span></div></footer>
 </body>
 </html>
