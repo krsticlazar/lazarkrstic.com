@@ -2,7 +2,7 @@
 window.SITE = {
  "en": {
   "meta.title": "Lazar Krstić - Electrical and Computer Engineering graduate",
-  "meta.desc": "Lazar Krstić, Electrical and Computer Engineering graduate and master's student in Computer Systems Security. Projects in C#, Python and JavaScript.",
+  "meta.desc": "Lazar Krstić, Electrical and Computer Engineering graduate and master's student in Computer Systems Security, looking for an internship or a junior role.",
   "meta.alt": "Lazar Krstić, Electrical and Computer Engineering graduate: portrait next to the name and title",
   "meta.ogt": "Lazar Krstić - projects and CV",
   "meta.ogd": "My projects, skills and education. I work mostly with C#, Python and JavaScript, and most of my projects are open source on GitHub.",
@@ -122,7 +122,7 @@ window.SITE = {
  },
  "sr": {
   "meta.title": "Lazar Krstić - inženjer elektrotehnike i računarstva",
-  "meta.desc": "Lazar Krstić, diplomirani inženjer elektrotehnike i računarstva, student master studija Bezbednost računarskih sistema. Projekti u C#, Python-u i JavaScript-u.",
+  "meta.desc": "Lazar Krstić, diplomirani inženjer elektrotehnike i računarstva i student master studija Bezbednost računarskih sistema. Tražim praksu ili juniorski posao.",
   "meta.alt": "Lazar Krstić, diplomirani inženjer elektrotehnike i računarstva: fotografija pored imena i titule",
   "meta.ogt": "Lazar Krstić - projekti i CV",
   "meta.ogd": "Moji projekti, veštine i obrazovanje. Najviše radim u C#, Python-u i JavaScript-u, a većina projekata je open-source na GitHub-u.",
