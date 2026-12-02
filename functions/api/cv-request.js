@@ -2,7 +2,8 @@
 // Mail goes out via Cloudflare Email Service: the `EMAIL` send_email binding if present,
 // else the Email Sending REST API (CF_ACCOUNT_ID + CF_EMAIL_TOKEN secrets). Neither -> fail closed.
 // DEV_LOG_EMAIL=1 (local only) logs instead of sending.
-const OWNER = "7krle7@gmail.com", FROM = "cv@lazarkrstic.com", SITE = "https://lazarkrstic.com";
+// OWNER_EMAIL is a Pages env var, so the address is not in this public repo
+const FROM = "cv@lazarkrstic.com", SITE = "https://lazarkrstic.com";
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
 
 async function send(env, m) {
@@ -20,6 +21,8 @@ async function send(env, m) {
 }
 
 export async function onRequestPost({ request, env }) {
+  const OWNER = env.OWNER_EMAIL;
+  if (!OWNER) return json({ ok: false }, 502); // fail closed when not configured
   const origin = request.headers.get("Origin");
   const u = new URL(request.url);
   // same-origin only; the Origin must match the host being served (so localhost works for local tests)
