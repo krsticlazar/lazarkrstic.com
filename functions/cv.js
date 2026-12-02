@@ -24,7 +24,7 @@ const page = (lang, body, status = 200) => new Response(`<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${L[lang] ? L[lang].title : "CV"} | Lazar Krstić</title>
 <meta name="robots" content="noindex">
-<meta name="referrer" content="no-referrer">
+<meta name="referrer" content="same-origin">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <style>
 :root{--bg:#ecedf4;--ink:#1a1d2d;--accent:#2b3a67}
