@@ -156,7 +156,13 @@
     var say = function (k, bad) { msg.className = "msg" + (bad ? " err" : ""); msg.setAttribute("data-i18n", k); msg.textContent = t(k); };
     cvBtn.addEventListener("click", function (ev) { ev.preventDefault(); msg.className = "msg"; msg.textContent = ""; msg.removeAttribute("data-i18n"); dlg.showModal();
       // Turnstile loads only when the form is opened, so normal page views make no third-party request
-      if (!window.turnstile && !document.getElementById("ts")) { dlg.querySelector(".cf-turnstile").setAttribute("data-theme", theme); var ts = document.createElement("script"); ts.id = "ts"; ts.async = true; ts.src = "https://challenges.cloudflare.com/turnstile/v0/api.js"; document.head.appendChild(ts); }
+      var tw = dlg.querySelector(".cf-turnstile");
+      if (window.turnstile && tw.getAttribute("data-theme") !== theme) { // theme changed since the widget rendered
+        try { turnstile.remove(tw); } catch (e) {}
+        tw.innerHTML = ""; tw.setAttribute("data-theme", theme);
+        try { turnstile.render(tw, { sitekey: tw.getAttribute("data-sitekey"), theme: theme, size: "flexible" }); } catch (e) {}
+      }
+      if (!window.turnstile && !document.getElementById("ts")) { tw.setAttribute("data-theme", theme); var ts = document.createElement("script"); ts.id = "ts"; ts.async = true; ts.src = "https://challenges.cloudflare.com/turnstile/v0/api.js"; document.head.appendChild(ts); }
     });
     dlg.querySelector("[data-cv-close]").addEventListener("click", function () { dlg.close(); });
     // backdrop only: clicks on the dialog's own padding also target dlg, so check the box
