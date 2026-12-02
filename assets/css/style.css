@@ -131,7 +131,6 @@ h4{font-size:.85rem;text-transform:uppercase;letter-spacing:.12em;color:var(--in
 .contact{list-style:none;margin:0 0 16px;padding:0;display:flex;flex-wrap:wrap;gap:8px 24px}
 .contact a{display:inline-flex;align-items:center;gap:8px;min-height:44px;color:var(--ink);transition:color var(--t) var(--ease),transform var(--t) var(--ease)}
 .contact a:hover{color:var(--accent);transform:translateX(3px)}
-.contact small{color:var(--ink-2);font-size:.9rem}
 
 footer{border-top:1px solid var(--line);padding:24px 0;color:var(--ink-2);font-size:.9rem}
 .foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
