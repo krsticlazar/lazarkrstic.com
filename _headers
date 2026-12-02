@@ -4,6 +4,10 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   X-Frame-Options: DENY
 
+# no-transform: Cloudflare injects no analytics beacon into the page (footer promises none)
+/
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+
 /assets/img/*
   Cache-Control: public, max-age=604800
 
