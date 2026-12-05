@@ -120,7 +120,7 @@ window.SITE = {
   "loc": "Serbia",
   "foot": "© 2026 Lazar Krstić",
   "foot.priv": "No cookies, analytics or trackers. Your browser stores only your language and theme choice. If you request my CV, your email is used only to send you a confirmation link and the CV through Resend, and I get your name and email through Cloudflare Email. To prevent repeated sends, a one-way hash of the address is kept for 24 hours. The form uses Cloudflare Turnstile against spam, loaded only when you open it.",
-  "foot.upd": "Last updated: 2026-12-02",
+  "foot.upd": "Last updated: 2026-12-05",
   "404.t": "Page not found",
   "404.p": "This page doesn't exist or has been moved.",
   "404.l": "Back to the home page"
@@ -245,7 +245,7 @@ window.SITE = {
   "loc": "Srbija",
   "foot": "© 2026 Lazar Krstić",
   "foot.priv": "Nema kolačića, analitike ni trekera. Pregledač pamti samo izbor jezika i teme. Ako zatražiš moj CV, tvoj mejl se koristi samo za slanje linka za potvrdu i CV-a preko servisa Resend, a ime i mejl stižu meni preko Cloudflare Email servisa. Da se slanje ne bi ponavljalo, jednosmerni heš adrese čuva se 24 sata. Forma koristi Cloudflare Turnstile protiv spama, koji se učitava tek kad je otvoriš.",
-  "foot.upd": "Poslednje ažuriranje: 2026-12-02",
+  "foot.upd": "Poslednje ažuriranje: 2026-12-05",
   "404.t": "Stranica nije pronađena",
   "404.p": "Ova stranica ne postoji ili je premeštena.",
   "404.l": "Nazad na početnu"

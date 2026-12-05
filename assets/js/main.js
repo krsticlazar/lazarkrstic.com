@@ -1,4 +1,4 @@
-// Interactions: in-place language and theme switch, scrollspy, CV request dialog.
+// Interactions: in-place language and theme switch, project tour, scrollspy, CV request dialog.
 // Initial lang/theme are set by the inline script in <head>. The page works without this file.
 (function () {
   var d = document.documentElement, S = window.SITE, st = null;
@@ -66,6 +66,33 @@
     var h = ev.target.closest && ev.target.closest("[data-set-theme]");
     if (h) setTheme(h.getAttribute("data-set-theme"));
   });
+
+  // project tour: on wide screens a ruled list picks the one project shown in the glass pane; every card stays in the markup
+  var tour = document.querySelector("[data-tour]");
+  if (tour) {
+    var cards = $("[data-tour] > .card"), ol = document.createElement("ol"), tabs = [];
+    ol.className = "tour-list"; ol.setAttribute("role", "tablist"); ol.setAttribute("aria-labelledby", "h-projects");
+    var pick = function (n, focus) {
+      tabs.forEach(function (b, k) { var on = k === n; b.setAttribute("aria-selected", on); b.tabIndex = on ? 0 : -1; cards[k].classList.toggle("off", !on); });
+      if (focus) tabs[n].focus();
+    };
+    cards.forEach(function (c, n) {
+      var li = document.createElement("li"), b = document.createElement("button"), nm = document.createElement("span"), lab = c.querySelector(".label");
+      li.setAttribute("role", "presentation");
+      b.type = "button"; b.id = "tab-" + c.id; b.setAttribute("role", "tab"); b.setAttribute("aria-controls", c.id);
+      nm.className = "t-name"; nm.textContent = c.querySelector("h3").textContent; b.appendChild(nm);
+      if (lab) { var m = document.createElement("span"); m.className = "t-meta" + (lab.classList.contains("open") ? " open" : ""); m.setAttribute("data-i18n", lab.getAttribute("data-i18n")); m.textContent = lab.textContent; b.appendChild(m); }
+      c.setAttribute("role", "tabpanel"); c.setAttribute("aria-labelledby", b.id);
+      b.addEventListener("click", function () { pick(n); });
+      li.appendChild(b); ol.appendChild(li); tabs.push(b);
+    });
+    ol.addEventListener("keydown", function (ev) {
+      var k = tabs.indexOf(document.activeElement), n = { ArrowDown: k + 1, ArrowRight: k + 1, ArrowUp: k - 1, ArrowLeft: k - 1, Home: 0, End: tabs.length - 1 }[ev.key];
+      if (k < 0 || n == null) return;
+      ev.preventDefault(); pick((n + tabs.length) % tabs.length, true);
+    });
+    tour.insertBefore(ol, tour.firstChild); tour.classList.add("tour"); pick(0);
+  }
 
   applyLang(); applyTheme();
   d.classList.remove("pending");
